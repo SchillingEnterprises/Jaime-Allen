@@ -34,7 +34,6 @@ jobs:
         working-directory: therapy_site
     env:
       DEBUG: "true"
-      SECRET_KEY: "ci-only-therapy-test-key-with-at-least-fifty-characters-and-varied-alphabet"
       OPENAI_API_KEY: ""
     steps:
       - name: Check out source
@@ -48,6 +47,13 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: therapy_site/requirements.txt
+
+      - name: Generate ephemeral CI signing key
+        run: |
+          python - <<'PY' >> "$GITHUB_ENV"
+          import secrets
+          print(f"SECRET_KEY={secrets.token_urlsafe(64)}")
+          PY
 
       - name: Install dependencies
         run: |
