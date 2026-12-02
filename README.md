@@ -34,7 +34,7 @@ Do not describe the GitHub Pages site, prototype, or AI widget as HIPAA-complian
 
 The optional AI widget is a communication-support aid, not therapy, diagnosis, treatment, crisis counseling, emergency response, or a substitute for a qualified clinician.
 
-- The backend defaults to the local Ollama provider when configured.
+- The backend defaults to the Ollama provider when configured. Plain HTTP is permitted only for localhost/loopback during `DEBUG=true` development; remote Ollama services require HTTPS so message content is encrypted in transit.
 - OpenAI is an optional provider and is used only when explicitly selected with an API key.
 - The interface must disclose which provider processes a message and obtain affirmative consent before transmitting personal content.
 - Chat messages are not written to the application database unless `STORE_CHAT_INTERACTIONS=true` is deliberately configured.

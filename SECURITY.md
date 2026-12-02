@@ -26,7 +26,7 @@ Before enabling the widget for public use:
 - Keep real messages out of fixtures, issues, logs, screenshots, and CI artifacts.
 - Review the provider's data-processing terms and the application's privacy notice.
 
-The local Ollama option and optional OpenAI integration have different deployment and data-flow characteristics; the active provider must be disclosed accurately.
+The local Ollama option and optional OpenAI integration have different deployment and data-flow characteristics; the active provider must be disclosed accurately. Remote Ollama endpoints must use HTTPS. Plain HTTP is allowed only for localhost/loopback during `DEBUG=true` local development; non-debug configuration rejects HTTP endpoints.
 
 ## Clinical and emergency boundaries
 
