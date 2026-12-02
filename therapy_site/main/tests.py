@@ -11,7 +11,7 @@ from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.db import IntegrityError
-from django.test import Client, TestCase, override_settings
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from main.admin import ClientInteractionAdmin
@@ -708,18 +708,22 @@ class ClientInteractionAdminAccessTests(TestCase):
             sentiment={"label": "NEUTRAL", "score": 0.5},
             ai_response="Test-only response.",
         )
+        self.staff_request = RequestFactory().get("/admin/")
+        self.staff_request.user = self.staff_user
+        self.superuser_request = RequestFactory().get("/admin/")
+        self.superuser_request.user = self.superuser
 
     def test_staff_accounts_cannot_view_or_delete_chat_transcripts(self):
-        self.assertFalse(self.model_admin.has_view_permission(self.staff_user))
-        self.assertFalse(self.model_admin.has_change_permission(self.staff_user))
-        self.assertFalse(self.model_admin.has_delete_permission(self.staff_user))
-        self.assertFalse(self.model_admin.has_add_permission(self.staff_user))
+        self.assertFalse(self.model_admin.has_view_permission(self.staff_request))
+        self.assertFalse(self.model_admin.has_change_permission(self.staff_request))
+        self.assertFalse(self.model_admin.has_delete_permission(self.staff_request))
+        self.assertFalse(self.model_admin.has_add_permission(self.staff_request))
 
     def test_superusers_can_review_and_delete_but_cannot_edit_or_create_transcripts(self):
-        self.assertTrue(self.model_admin.has_view_permission(self.superuser))
-        self.assertTrue(self.model_admin.has_delete_permission(self.superuser))
-        self.assertFalse(self.model_admin.has_change_permission(self.superuser))
-        self.assertFalse(self.model_admin.has_add_permission(self.superuser))
+        self.assertTrue(self.model_admin.has_view_permission(self.superuser_request))
+        self.assertTrue(self.model_admin.has_delete_permission(self.superuser_request))
+        self.assertFalse(self.model_admin.has_change_permission(self.superuser_request))
+        self.assertFalse(self.model_admin.has_add_permission(self.superuser_request))
 
     def test_staff_cannot_open_the_transcript_admin_changelist(self):
         self.client.force_login(self.staff_user)
