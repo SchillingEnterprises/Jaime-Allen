@@ -4,9 +4,11 @@ Secrets and deployment-specific values are read from environment variables.
 A local `.env` file is supported for development and must never be committed.
 """
 
+import ipaddress
 import os
 from collections.abc import Mapping
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
@@ -36,6 +38,51 @@ def _validate_signing_key(value: str) -> str:
             "SECRET_KEY must be at least 50 characters and contain at least 5 distinct characters."
         )
     return value
+
+
+def _validate_ollama_base_url(value: str, debug: bool) -> str:
+    """Require HTTPS for remote Ollama services; allow HTTP only on local loopback in DEBUG."""
+    base_url = value.strip()
+    if not base_url:
+        return ""
+
+    if any(character.isspace() for character in base_url):
+        raise ImproperlyConfigured("OLLAMA_BASE_URL must be a valid absolute HTTP(S) URL.")
+
+    try:
+        parsed = urlsplit(base_url)
+        # Accessing .port validates numeric syntax and the allowed port range.
+        parsed.port
+    except ValueError as exc:
+        raise ImproperlyConfigured(
+            "OLLAMA_BASE_URL must be a valid absolute HTTP(S) URL."
+        ) from exc
+
+    hostname = parsed.hostname
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ImproperlyConfigured(
+            "OLLAMA_BASE_URL must be an absolute HTTP(S) URL without credentials, query, or fragment."
+        )
+
+    if parsed.scheme == "http":
+        try:
+            is_loopback = ipaddress.ip_address(hostname).is_loopback
+        except ValueError:
+            is_loopback = hostname.lower() == "localhost"
+
+        if not debug or not is_loopback:
+            raise ImproperlyConfigured(
+                "OLLAMA_BASE_URL must use HTTPS except for localhost or a loopback IP when DEBUG=true."
+            )
+
+    return base_url.rstrip("/")
 
 
 def _database_configuration(
@@ -214,6 +261,9 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 if AI_PROVIDER not in {"ollama", "openai"}:
     raise ImproperlyConfigured("AI_PROVIDER must be either 'ollama' or 'openai'.")
+
+if AI_PROVIDER == "ollama":
+    OLLAMA_BASE_URL = _validate_ollama_base_url(OLLAMA_BASE_URL, debug=DEBUG)
 
 if AI_PROVIDER == "openai" and not OPENAI_API_KEY:
     raise ImproperlyConfigured("Set OPENAI_API_KEY when AI_PROVIDER=openai.")
