@@ -20,6 +20,7 @@ from therapy_app.ai_agents import ContentOptimizer, TherapyAI
 from therapy_app.settings import (
     _database_configuration,
     _environment_flag,
+    _validate_ollama_base_url,
     _validate_signing_key,
 )
 
@@ -134,6 +135,59 @@ class DatabaseConfigurationTests(TestCase):
         for invalid in invalid_values:
             with self.subTest(invalid=invalid), self.assertRaises(ImproperlyConfigured):
                 _database_configuration(False, {**values, **invalid})
+
+
+class OllamaEndpointSecurityTests(TestCase):
+    """Protect chat content in transit to a configured Ollama service."""
+
+    def test_plain_http_is_allowed_only_for_loopback_during_local_debug(self):
+        for url in (
+            "http://localhost:11434",
+            "http://127.0.0.1:11434/",
+            "http://[::1]:11434",
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(
+                    _validate_ollama_base_url(url, debug=True),
+                    url.rstrip("/"),
+                )
+
+        for url in ("http://localhost:11434", "http://127.0.0.1:11434"):
+            with self.subTest(url=url), self.assertRaisesRegex(
+                ImproperlyConfigured, "must use HTTPS"
+            ):
+                _validate_ollama_base_url(url, debug=False)
+
+    def test_remote_ollama_services_require_https(self):
+        with self.assertRaisesRegex(ImproperlyConfigured, "must use HTTPS"):
+            _validate_ollama_base_url("http://ollama.internal:11434", debug=True)
+
+        with self.assertRaisesRegex(ImproperlyConfigured, "must use HTTPS"):
+            _validate_ollama_base_url("http://ollama.internal:11434", debug=False)
+
+        self.assertEqual(
+            _validate_ollama_base_url("https://ollama.example.test:11434/", debug=False),
+            "https://ollama.example.test:11434",
+        )
+
+    def test_ollama_url_must_be_absolute_and_must_not_embed_credentials_or_parameters(self):
+        invalid_urls = (
+            "ollama.internal:11434",
+            "ftp://ollama.example.test",
+            "https:///api",
+            "https://user:password@ollama.example.test",
+            "https://ollama.example.test?token=secret",
+            "https://ollama.example.test#fragment",
+            "https://ollama.example.test:70000",
+            "https://ollama.example.test:invalid",
+            "https://ollama example.test",
+        )
+        for url in invalid_urls:
+            with self.subTest(url=url), self.assertRaises(ImproperlyConfigured):
+                _validate_ollama_base_url(url, debug=False)
+
+    def test_empty_endpoint_keeps_optional_chat_provider_disabled(self):
+        self.assertEqual(_validate_ollama_base_url("", debug=False), "")
 
 
 class SigningKeyTests(TestCase):
