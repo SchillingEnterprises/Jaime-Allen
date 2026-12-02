@@ -5,6 +5,7 @@ from io import StringIO
 from unittest.mock import Mock, patch
 
 import requests
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
@@ -13,6 +14,7 @@ from django.db import IntegrityError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
+from main.admin import ClientInteractionAdmin
 from main.models import ClientInteraction, Service
 from therapy_app.ai_agents import ContentOptimizer, TherapyAI
 from therapy_app.settings import (
@@ -681,3 +683,59 @@ class PublicPageTests(TestCase):
         self.assertContains(response, "consent to this processing")
         self.assertContains(response, "provider's data handling may differ")
         self.assertNotContains(response, "Progress Tracking")
+
+
+
+class ClientInteractionAdminAccessTests(TestCase):
+    """Sensitive opt-in chat transcripts are restricted to read-only superuser access."""
+
+    def setUp(self):
+        self.model_admin = ClientInteractionAdmin(ClientInteraction, admin.site)
+        self.staff_user = get_user_model().objects.create_user(
+            username="transcript-staff",
+            email="transcript-staff@example.test",
+            password="test-only-password",
+            is_staff=True,
+        )
+        self.superuser = get_user_model().objects.create_superuser(
+            username="transcript-superuser",
+            email="transcript-superuser@example.test",
+            password="test-only-password",
+        )
+        self.interaction = ClientInteraction.objects.create(
+            session_id="session-private-test",
+            message="Sensitive transcript content used only in tests.",
+            sentiment={"label": "NEUTRAL", "score": 0.5},
+            ai_response="Test-only response.",
+        )
+
+    def test_staff_accounts_cannot_view_or_delete_chat_transcripts(self):
+        self.assertFalse(self.model_admin.has_view_permission(self.staff_user))
+        self.assertFalse(self.model_admin.has_change_permission(self.staff_user))
+        self.assertFalse(self.model_admin.has_delete_permission(self.staff_user))
+        self.assertFalse(self.model_admin.has_add_permission(self.staff_user))
+
+    def test_superusers_can_review_and_delete_but_cannot_edit_or_create_transcripts(self):
+        self.assertTrue(self.model_admin.has_view_permission(self.superuser))
+        self.assertTrue(self.model_admin.has_delete_permission(self.superuser))
+        self.assertFalse(self.model_admin.has_change_permission(self.superuser))
+        self.assertFalse(self.model_admin.has_add_permission(self.superuser))
+
+    def test_staff_cannot_open_the_transcript_admin_changelist(self):
+        self.client.force_login(self.staff_user)
+
+        response = self.client.get(reverse("admin:main_clientinteraction_changelist"))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertNotContains(response, self.interaction.message, status_code=403)
+
+    def test_superuser_can_review_a_transcript_in_read_only_admin_view(self):
+        self.client.force_login(self.superuser)
+
+        response = self.client.get(
+            reverse("admin:main_clientinteraction_change", args=[self.interaction.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.interaction.message)
+        self.assertContains(response, "Test-only response.")
