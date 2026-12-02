@@ -52,7 +52,7 @@ def _validate_ollama_base_url(value: str, debug: bool) -> str:
     try:
         parsed = urlsplit(base_url)
         # Accessing .port validates numeric syntax and the allowed port range.
-        parsed.port
+        _port = parsed.port
     except ValueError as exc:
         raise ImproperlyConfigured(
             "OLLAMA_BASE_URL must be a valid absolute HTTP(S) URL."
