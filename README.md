@@ -1,5 +1,7 @@
 # Jaime Allen — Professional Profile, Static Site, and Django Prototype
 
+[![CI](https://github.com/SchillingEnterprises/Jaime-Allen/actions/workflows/static-site-validation.yml/badge.svg)](https://github.com/SchillingEnterprises/Jaime-Allen/actions/workflows/static-site-validation.yml)
+
 This repository contains a public static website, retained historical relationship-resource pages, and a separate Django application prototype. These are distinct deployment surfaces and must remain clearly separated.
 
 ## Current professional profile
@@ -100,3 +102,15 @@ Preserve the static site and Django prototype together unless their ownership, d
 ## Security
 
 See [SECURITY.md](SECURITY.md) for this repository's security, privacy, and responsible-use guidance.
+
+## Tech stack
+
+Static HTML/CSS · Django prototype (separate surface).
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes small and reviewed, preserve historical/archival material unless a change explicitly targets it, never commit secrets or real `.env` values (use the example env file where one exists), and run the repository's existing checks before opening a pull request.
+
+## License
+
+No license file is present in this repository, so no reuse rights are granted by default. Contact the owner before reusing code or content.

@@ -126,3 +126,19 @@ ENV/
 
 # Django collectstatic output is generated during deployment.
 /therapy_site/staticfiles/
+
+# --- Dec 2026 hygiene additions (secrets, caches, OS/editor/AI local state) ---
+!.env.sample
+!.env.template
+.coverage
+*.log
+.DS_Store
+._*
+Desktop.ini
+*.swp
+*.swo
+*~
+.claude/settings.local.json
+.aider.chat.history.md
+.aider.input.history
+.aider.tags.cache*/
