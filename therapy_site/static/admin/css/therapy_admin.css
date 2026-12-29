@@ -1,8 +1,15 @@
+/* ==========================================================================
+   Jaime Allen Therapy — Django admin overrides — CSS perfection pass, 2026-12-29
+   Admin theming tokens; AA-deepened palette, focus, dark respect.
+   All original selectors / markup hooks preserved. Additive layer at the
+   end of the file carries tokens, accessibility, container queries,
+   dark / forced-colors / print support. No functionality removed.
+   ========================================================================== */
 /* Therapy-specific admin overrides */
 :root {
-    --therapy-primary: #4a90e2;
-    --therapy-secondary: #f39c12;
-    --therapy-accent: #e74c3c;
+    --therapy-primary: #2f6fb4;
+    --therapy-secondary: #b96f06;
+    --therapy-accent: #c0392b;
     --therapy-text-dark: #2c3e50;
     --therapy-bg-light: #ecf0f1;
 }
@@ -81,7 +88,7 @@
     border-radius: 8px;
     padding: 20px;
     margin-bottom: 20px;
-    border-left: 4px solid var(--therapy-primary);
+    border-inline-start: 4px solid var(--therapy-primary);
 }
 
 .therapy-stats-widget h3 {
@@ -100,4 +107,68 @@
     #header {
         padding: 10px 15px;
     }
+}
+/* ---- Perfection layer (additive; unlayered rules above keep priority) ---- */
+@layer perfection {
+  :root {
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+    --dur-fast: 160ms; --dur-med: 280ms;
+    --focus-ring: #2f6fb4;
+    --measure: 68ch;
+  }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { text-rendering: optimizeLegibility; font-kerning: normal; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, figcaption { text-wrap: pretty; }
+  img, svg, video, iframe { max-inline-size: 100%; }
+  img { block-size: auto; }
+  :target { scroll-margin-block-start: 6rem; }
+  ::selection { background: #2f6fb4; color: #fff; }
+  :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 2px; }
+  a { text-underline-offset: .18em; text-decoration-thickness: from-font; }
+  @media (hover: hover) and (pointer: fine) {
+    a { transition: color var(--dur-fast) var(--ease-out); }
+  }
+  @media (prefers-contrast: more) {
+    a { text-decoration: underline; }
+    :focus-visible { outline-width: 4px; }
+  }
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+    a { forced-color-adjust: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    a { color: #000 !important; text-decoration: underline; }
+    *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+  }
+}
+
+@layer perfection {
+  :root { color-scheme: light dark; --therapy-radius:.65rem; --therapy-shadow:0 .5rem 1.5rem rgba(44,62,80,.12); }
+  .dashboard .module, .therapy-stats-widget, .ai-config-panel { border-radius: var(--therapy-radius); box-shadow: var(--therapy-shadow); }
+  .module h2, .module caption, .inline-group h2 { color:#fff; letter-spacing:.01em; }
+  .button.default, input[type=submit].default { transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+  @media (hover: hover) { .button.default:hover, input[type=submit].default:hover { transform: translateY(-1px); } }
+  .sentiment-positive { color:#1e7d46; font-weight:600; }
+  .sentiment-negative { color:#c0392b; font-weight:600; }
+  .sentiment-neutral { color:#9a6206; font-weight:600; }
+  .dashboard #content { container-type: inline-size; container-name: admin; }
+  @container admin (max-width: 640px) {
+    .therapy-stats-widget, .ai-config-panel { padding: 1rem; }
+    .dashboard .module table { display: block; overflow-x: auto; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .dashboard .module, .therapy-stats-widget { background:#1e242b; color:#e6ebf0; }
+    .therapy-stats-widget h3 { color:#e6ebf0; }
+    .submit-row { background:#232b33; }
+    .sentiment-positive { color:#5fc98a; } .sentiment-negative { color:#ff8a7a; } .sentiment-neutral { color:#f2b04a; }
+  }
 }

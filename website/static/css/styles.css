@@ -1,19 +1,95 @@
+/* ==========================================================================
+   Jaime Allen (website) — styles.css — CSS perfection pass, 2026-12-29
+   Display-type identity (Italiana / Fredericka the Great / Dancing Script) with fluid scale. Fixes invalid list-style-type: 1.
+   All original selectors / markup hooks preserved. Additive layer at the
+   end of the file carries tokens, accessibility, container queries,
+   dark / forced-colors / print support. No functionality removed.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+  --ink: #2b2620; --paper: #faf7f1; --accent: #8a5a44; --muted: #6f6459;
+  --font-display: 'Italiana', 'Playfair Display', Georgia, serif;
+  --font-flourish: 'Fredericka the Great', 'Italiana', Georgia, serif;
+  --font-script: 'Dancing Script', 'Segoe Script', cursive;
+}
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 clamp(1rem, .95rem + .3vw, 1.125rem)/1.75 Georgia, 'Times New Roman', serif;
+  -webkit-font-smoothing: antialiased;
+}
 h1 {
-    font-family: 'Italiana', serif;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 400;
+  line-height: 1.08; letter-spacing: .01em; margin-block: .4em .3em;
 }
-
 h2 {
-    font-family: 'Fredericka the Great', cursive;
+  font-family: var(--font-flourish);
+  font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 400;
+  line-height: 1.2; color: var(--accent); margin-block: 1.2em .4em;
 }
-
 h3 {
-    font-family: 'Dancing Script', cursive;
+  font-family: var(--font-script);
+  font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 600;
+  line-height: 1.25; margin-block: 1em .35em;
 }
-
 ul.conflict_resolution, ul.renewing_connections {
-    list-style-type: none;
+  list-style-type: none;
+  padding-inline-start: 0; display: grid; gap: .65rem; max-inline-size: 68ch;
+}
+ul.conflict_resolution li, ul.renewing_connections li {
+  padding: .8rem 1rem; border-inline-start: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 0 .6rem .6rem 0;
+}
+ul.healthy_relationship_essentials {
+  list-style-type: decimal; /* was invalid `1` */
+  padding-inline-start: 1.6rem; display: grid; gap: .5rem; max-inline-size: 68ch;
+}
+ul.healthy_relationship_essentials li::marker { color: var(--accent); font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink:#ece5da; --paper:#171310; --accent:#d8a583; --muted:#b3a693; }
 }
 
-ul.healthy_relationship_essentials {
-    list-style-type: 1;
+/* ---- Perfection layer (additive; unlayered rules above keep priority) ---- */
+@layer perfection {
+  :root {
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+    --dur-fast: 160ms; --dur-med: 280ms;
+    --focus-ring: #8a5a44;
+    --measure: 68ch;
+  }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { text-rendering: optimizeLegibility; font-kerning: normal; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, figcaption { text-wrap: pretty; }
+  img, svg, video, iframe { max-inline-size: 100%; }
+  img { block-size: auto; }
+  :target { scroll-margin-block-start: 6rem; }
+  ::selection { background: #8a5a44; color: #fff; }
+  :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 2px; }
+  a { text-underline-offset: .18em; text-decoration-thickness: from-font; }
+  @media (hover: hover) and (pointer: fine) {
+    a { transition: color var(--dur-fast) var(--ease-out); }
+  }
+  @media (prefers-contrast: more) {
+    a { text-decoration: underline; }
+    :focus-visible { outline-width: 4px; }
+  }
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+    a { forced-color-adjust: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    a { color: #000 !important; text-decoration: underline; }
+    *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+  }
 }
