@@ -28,7 +28,13 @@ function initializeAnchorNavigation() {
                 return;
             }
 
-            const target = document.getElementById(decodeURIComponent(fragment.slice(1)));
+            let targetId;
+            try {
+                targetId = decodeURIComponent(fragment.slice(1));
+            } catch {
+                return; // Malformed percent-encoding: leave native behavior alone.
+            }
+            const target = document.getElementById(targetId);
             if (!target) {
                 return;
             }
@@ -110,11 +116,12 @@ function initializeCommunicationCoach() {
                     "Content-Type": "application/json",
                     "X-CSRFToken": getDjangoCSRFToken()
                 },
-                body: JSON.stringify({ message: requestMessage, consent: true })
+                body: JSON.stringify({ message: requestMessage, consent: true }),
+                signal: AbortSignal.timeout(30_000)
             });
 
-            const result = await response.json();
-            if (!response.ok || !result.success || typeof result.response !== "string") {
+            const result = await response.json().catch(() => null);
+            if (!response.ok || !result?.success || typeof result.response !== "string") {
                 throw new Error("The communication coach request was unsuccessful.");
             }
 
@@ -139,7 +146,11 @@ function getDjangoCSRFToken() {
         .find((cookie) => cookie.startsWith(prefix));
 
     if (csrfCookie) {
-        return decodeURIComponent(csrfCookie.slice(prefix.length));
+        try {
+            return decodeURIComponent(csrfCookie.slice(prefix.length));
+        } catch {
+            return csrfCookie.slice(prefix.length);
+        }
     }
 
     return document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";

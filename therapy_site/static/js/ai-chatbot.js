@@ -59,7 +59,7 @@ class AIChatBot {
         this.sendButton.addEventListener("click", () => this.sendMessage());
 
         this.messageInput.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
+            if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
                 event.preventDefault();
                 this.sendMessage();
             }
@@ -104,7 +104,7 @@ class AIChatBot {
             return;
         }
 
-        const endpoint = window.aiConfig && window.aiConfig.chatEndpoint;
+        const endpoint = window.aiConfig?.chatEndpoint;
         if (!endpoint) {
             this.addMessage("ai", "Chat is not available right now. Please contact the practice directly.");
             return;
@@ -133,11 +133,12 @@ class AIChatBot {
                     "Content-Type": "application/json",
                     "X-CSRFToken": this.getCSRFToken()
                 },
-                body: JSON.stringify({ message, session_id: this.sessionId, consent: true })
+                body: JSON.stringify({ message, session_id: this.sessionId, consent: true }),
+                signal: AbortSignal.timeout(30_000)
             });
 
-            const result = await response.json();
-            if (!response.ok || !result.success || typeof result.response !== "string") {
+            const result = await response.json().catch(() => null);
+            if (!response.ok || !result?.success || typeof result.response !== "string") {
                 throw new Error("The support chat request was unsuccessful.");
             }
 
@@ -216,7 +217,11 @@ class AIChatBot {
             .find((cookie) => cookie.startsWith(prefix));
 
         if (csrfCookie) {
-            return decodeURIComponent(csrfCookie.slice(prefix.length));
+            try {
+                return decodeURIComponent(csrfCookie.slice(prefix.length));
+            } catch {
+                return csrfCookie.slice(prefix.length);
+            }
         }
         return document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
     }
@@ -232,7 +237,7 @@ class AIChatBot {
 
 /** Initialize only when the server-rendered page explicitly enables the feature. */
 document.addEventListener("DOMContentLoaded", () => {
-    if (window.aiConfig && window.aiConfig.enabled) {
+    if (window.aiConfig?.enabled) {
         window.aiChatBot = new AIChatBot();
     }
 });
