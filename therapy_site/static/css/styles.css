@@ -167,7 +167,7 @@ img{max-width:100%;height:auto}
   }
 }
 
-@layer perfection {
+/* Perfection overrides (unlayered so they win over the originals above by source order) */
   :root { color-scheme: light dark; --shadow-lift: 0 24px 60px rgba(34,57,45,.14); }
   .services-section, .closing-section { container-type: inline-size; container-name: section; }
   @container section (max-width: 560px) {
@@ -199,4 +199,4 @@ img{max-width:100%;height:auto}
     .hero-art { background: radial-gradient(circle at 50% 40%, #26332a 0 12%, #223026 13% 48%, #1d2a21 49% 70%, #18231b 71%); }
   }
   @media print { .site-header, .chat-launcher, .chat-panel, .hero-art { display: none !important; } }
-}
+
