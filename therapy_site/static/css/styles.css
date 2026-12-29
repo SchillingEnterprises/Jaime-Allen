@@ -1,3 +1,10 @@
+/* ==========================================================================
+   Jaime Allen Therapy — main stylesheet — CSS perfection pass, 2026-12-29
+   Calm editorial system: sage/forest/clay on warm paper, Lora + Montserrat.
+   All original selectors / markup hooks preserved. Additive layer at the
+   end of the file carries tokens, accessibility, container queries,
+   dark / forced-colors / print support. No functionality removed.
+   ========================================================================== */
 /* Editorial design system for Jaime Allen Therapy.
    Centralized design tokens keep the full site visually consistent. */
 :root {
@@ -16,7 +23,7 @@ img{max-width:100%;height:auto}
 .site-container{max-width:1160px}
 .skip-link{position:absolute;top:.75rem;left:.75rem;z-index:1000;padding:.75rem 1rem;background:#fff;color:var(--forest);border-radius:.5rem;transform:translateY(-160%)}
 .skip-link:focus{transform:translateY(0)}
-.site-header{position:relative;z-index:20;background:rgba(247,246,241,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.site-header{position:relative;z-index:20;background:rgba(247,246,241,.95);border-block-end:1px solid var(--line);backdrop-filter:blur(12px)}
 .site-header .navbar{min-height:84px;padding-block:.8rem}
 .brand-lockup{display:inline-flex;align-items:center;gap:.8rem}
 .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--forest);color:#fff;font:1rem var(--display);letter-spacing:-.06em}
@@ -77,7 +84,7 @@ img{max-width:100%;height:auto}
 .site-footer{padding:3rem 0 2rem;background:var(--forest-dark);color:#fff}
 .footer-brand{color:#fff;font:1.35rem var(--display);text-decoration:none}
 .footer-note{margin:.4rem 0 2rem;color:rgba(255,255,255,.62);font-size:.75rem}
-.footer-bottom{display:flex;justify-content:space-between;gap:1rem;padding:1.1rem 0;border-top:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.65);font-size:.65rem}
+.footer-bottom{display:flex;justify-content:space-between;gap:1rem;padding:1.1rem 0;border-block-start:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.65);font-size:.65rem}
 .footer-links{display:flex;gap:1.2rem}.footer-links a{color:rgba(255,255,255,.78);text-decoration:none}
 .site-disclaimer{max-width:800px;margin:.6rem 0 0;color:rgba(255,255,255,.48);font-size:.62rem;line-height:1.7}
 .chat-launcher{position:fixed;right:1.5rem;bottom:1.5rem;z-index:50}
@@ -93,26 +100,103 @@ img{max-width:100%;height:auto}
 .message{display:flex;max-width:88%}.user-message{align-self:flex-end}.ai-message{align-self:flex-start}
 .message-bubble{padding:.7rem .9rem;border-radius:.9rem;background:#f0f2ec;color:var(--ink)}
 .user-message .message-bubble{background:var(--forest);color:#fff}
-.message-text{overflow-wrap:anywhere;font-size:.72rem;line-height:1.65}.message-time{margin-top:.25rem;opacity:.65;font-size:.52rem;text-align:right}
+.message-text{overflow-wrap:anywhere;font-size:.72rem;line-height:1.65}.message-time{margin-top:.25rem;opacity:.65;font-size:.52rem;text-align:end}
 .chat-provider-disclosure{max-width:320px;margin:.55rem 0 0;color:var(--muted);font-size:.58rem;line-height:1.55}
-.chat-consent{display:grid;grid-template-columns:auto 1fr;gap:.35rem .55rem;padding:.75rem .85rem .25rem;border-top:1px solid var(--line);color:var(--ink);font-size:.62rem;line-height:1.5}
+.chat-consent{display:grid;grid-template-columns:auto 1fr;gap:.35rem .55rem;padding:.75rem .85rem .25rem;border-block-start:1px solid var(--line);color:var(--ink);font-size:.62rem;line-height:1.5}
 .chat-consent input{width:1rem;height:1rem;margin-top:.12rem;accent-color:var(--forest)}
 .chat-consent label{cursor:pointer}
 .chat-consent p{grid-column:2;margin:0;color:var(--muted);font-size:.55rem}
-.chat-composer{display:flex;align-items:end;gap:.5rem;padding:.8rem;border-top:1px solid var(--line)}
+.chat-composer{display:flex;align-items:end;gap:.5rem;padding:.8rem;border-block-start:1px solid var(--line)}
 .chat-composer textarea{flex:1;min-height:44px;max-height:110px;resize:vertical;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.65rem;font-size:.7rem}
 .chat-composer button{min-height:42px;padding:.55rem .9rem;border:0;border-radius:.65rem;background:var(--forest);color:#fff;font-size:.68rem;font-weight:700}
 .chat-disclaimer{margin:0;padding:0 .85rem .8rem;color:var(--muted);font-size:.55rem}
 .practice-area,.ai-optimized-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:0 6px 24px rgba(34,57,45,.035)}
 .pyramid-level,.step-item,.strategy-card,.stage-card,.practice-card{border-radius:.85rem;transition:transform .2s ease,box-shadow .2s ease}
 .pyramid-level:hover,.step-item:hover,.strategy-card:hover,.stage-card:hover,.practice-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.level-1{background:#e9f0e8;border-left:4px solid #8da98e}
-.level-2{background:#e3ece3;border-left:4px solid #77977d}
-.level-3{background:#f3eadf;border-left:4px solid #c69b69}
-.level-4{background:#eee3e2;border-left:4px solid #c5795e}
+.level-1{background:#e9f0e8;border-inline-start:4px solid #8da98e}
+.level-2{background:#e3ece3;border-inline-start:4px solid #77977d}
+.level-3{background:#f3eadf;border-inline-start:4px solid #c69b69}
+.level-4{background:#eee3e2;border-inline-start:4px solid #c5795e}
 .practice-card,.strategy-card,.stage-card{height:100%;padding:1.2rem;border:1px solid var(--line);background:#fff}
 .principle-item{padding:1rem;border-radius:.75rem}
 :focus-visible{outline:3px solid var(--clay);outline-offset:3px}
 @media(max-width:991.98px){.hero-section{padding-block:4.5rem}.hero-art{min-height:340px;max-width:350px}.section-heading-row{align-items:start;flex-direction:column;gap:1rem}}
 @media(max-width:575.98px){.site-header .navbar{min-height:74px}.hero-section{padding-top:3.7rem}.hero-title{font-size:clamp(3rem,15vw,4.3rem)}.hero-art{min-height:290px;max-width:300px;margin-top:.5rem}.hero-actions{align-items:flex-start;flex-direction:column;gap:1.1rem}.closing-card{align-items:flex-start;flex-direction:column}.footer-bottom{align-items:flex-start;flex-direction:column}.chat-launcher{right:.8rem;bottom:.8rem}.chat-panel{right:.8rem;bottom:4.9rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---- Perfection layer (additive; unlayered rules above keep priority) ---- */
+@layer perfection {
+  :root {
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+    --dur-fast: 160ms; --dur-med: 280ms;
+    --focus-ring: #b35f43;
+    --measure: 68ch;
+  }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { text-rendering: optimizeLegibility; font-kerning: normal; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, figcaption { text-wrap: pretty; }
+  img, svg, video, iframe { max-inline-size: 100%; }
+  img { block-size: auto; }
+  :target { scroll-margin-block-start: 6rem; }
+  ::selection { background: #284b3c; color: #fff; }
+  :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 2px; }
+  a { text-underline-offset: .18em; text-decoration-thickness: from-font; }
+  @media (hover: hover) and (pointer: fine) {
+    a { transition: color var(--dur-fast) var(--ease-out); }
+  }
+  @media (prefers-contrast: more) {
+    a { text-decoration: underline; }
+    :focus-visible { outline-width: 4px; }
+  }
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+    a { forced-color-adjust: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    a { color: #000 !important; text-decoration: underline; }
+    *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+  }
+}
+
+/* Perfection overrides (unlayered so they win over the originals above by source order) */
+  :root { color-scheme: light dark; --shadow-lift: 0 24px 60px rgba(34,57,45,.14); }
+  .services-section, .closing-section { container-type: inline-size; container-name: section; }
+  @container section (max-width: 560px) {
+    .service-card { min-height: 0; padding: 1.35rem; }
+    .closing-card { padding: 1.6rem; }
+  }
+  .service-card, .practice-card, .strategy-card, .stage-card { will-change: transform; }
+  @media (hover: none) {
+    .service-card:hover, .practice-card:hover, .strategy-card:hover, .stage-card:hover { transform: none; }
+  }
+  .chat-panel { overscroll-behavior: contain; }
+  .chat-composer textarea { field-sizing: content; max-block-size: 110px; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink:#e8ede6; --muted:#a9b6ab; --paper:#141a16; --white:#1c241e;
+      --sage:#2c3a30; --sage-deep:#9db8a2; --forest:#7fb08f; --forest-dark:#0f1712;
+      --clay:#e0a184; --line:rgba(232,237,230,.16); --shadow:0 18px 50px rgba(0,0,0,.45);
+    }
+    .site-header { background: rgba(20,26,22,.92); }
+    .hero-section { background: radial-gradient(ellipse at 83% 8%, rgba(60,84,66,.5), transparent 33%), linear-gradient(110deg,#141a16,#18211a 60%,#1b261e); }
+    .services-section, .closing-section { background:#18211a; }
+    .service-card, .practice-area, .ai-optimized-card, .practice-card, .strategy-card, .stage-card,
+    .chat-panel, .art-caption { background:#1e2821; border-color: var(--line); }
+    .empty-state { background: rgba(255,255,255,.04); }
+    .closing-card { background:#1d3327; }
+    .button-primary, .chat-toggle, .chat-composer button { background:#2e5c44; color:#fff; }
+    .brand-mark { background:#2e5c44; }
+    .chat-panel-header { background:#223026; }
+    .hero-art { background: radial-gradient(circle at 50% 40%, #26332a 0 12%, #223026 13% 48%, #1d2a21 49% 70%, #18231b 71%); }
+  }
+  @media print { .site-header, .chat-launcher, .chat-panel, .hero-art { display: none !important; } }
+
